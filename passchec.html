@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Strength Checker</title>
+
+    <!-- Embedded CSS -->
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eaf0f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            width: 350px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        h2 {
+            text-align: center;
+            color: #1e293b;
+        }
+
+        p {
+            color: #64748b;
+            text-align: center;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            box-sizing: border-box;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 12px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .strength-bar {
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        #strengthFill {
+            height: 100%;
+            width: 0%;
+            transition: 0.3s;
+        }
+
+        #strengthText {
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+        .requirements {
+            text-align: left;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+
+        .requirements div {
+            margin: 8px 0;
+            color: #dc2626;
+        }
+
+        .valid {
+            color: #16a34a !important;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Password Strength Checker</h2>
+    <p>Check how secure your password is.</p>
+
+    <input type="password" id="password"
+           placeholder="Enter your password"
+           oninput="checkStrength()">
+
+    <button onclick="togglePassword()">Show / Hide Password</button>
+
+    <div class="strength-bar">
+        <div id="strengthFill"></div>
+    </div>
+
+    <p id="strengthText">Strength: Not Entered</p>
+
+    <div class="requirements">
+        <strong>Password Requirements:</strong>
+        <div id="length">✖ At least 8 characters</div>
+        <div id="uppercase">✖ One uppercase letter (A-Z)</div>
+        <div id="lowercase">✖ One lowercase letter (a-z)</div>
+        <div id="number">✖ One number (0-9)</div>
+        <div id="special">✖ One special character (!@#$)</div>
+    </div>
+
+</div>
+
+<!-- JavaScript -->
+<script>
+
+function checkStrength() {
+
+    let password = document.getElementById("password").value;
+
+    let length = password.length >= 8;
+    let uppercase = /[A-Z]/.test(password);
+    let lowercase = /[a-z]/.test(password);
+    let number = /[0-9]/.test(password);
+    let special = /[^A-Za-z0-9]/.test(password);
+
+    updateRequirement("length", length, "At least 8 characters");
+    updateRequirement("uppercase", uppercase, "One uppercase letter (A-Z)");
+    updateRequirement("lowercase", lowercase, "One lowercase letter (a-z)");
+    updateRequirement("number", number, "One number (0-9)");
+    updateRequirement("special", special, "One special character (!@#$)");
+
+    let score = [length, uppercase, lowercase, number, special]
+                .filter(Boolean).length;
+
+    let strength = document.getElementById("strengthText");
+    let fill = document.getElementById("strengthFill");
+
+    let levels = [
+        {text: "Very Weak", color: "#dc2626", width: "20%"},
+        {text: "Weak", color: "#f97316", width: "40%"},
+        {text: "Medium", color: "#eab308", width: "60%"},
+        {text: "Strong", color: "#16a34a", width: "80%"},
+        {text: "Very Strong", color: "#15803d", width: "100%"}
+    ];
+
+    if (password.length === 0) {
+        strength.innerHTML = "Strength: Not Entered";
+        fill.style.width = "0%";
+        return;
+    }
+
+    let level = levels[score - 1];
+
+    strength.innerHTML = "Strength: " + level.text;
+    strength.style.color = level.color;
+
+    fill.style.width = level.width;
+    fill.style.background = level.color;
+}
+
+function updateRequirement(id, condition, text) {
+    let element = document.getElementById(id);
+
+    if (condition) {
+        element.innerHTML = "✔ " + text;
+        element.classList.add("valid");
+    } else {
+        element.innerHTML = "✖ " + text;
+        element.classList.remove("valid");
+    }
+}
+
+function togglePassword() {
+    let password = document.getElementById("password");
+
+    if (password.type === "password") {
+        password.type = "text";
+    } else {
+        password.type = "password";
+    }
+}
+
+</script>
+
+</body>
+</html>
